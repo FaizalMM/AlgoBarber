@@ -77,10 +77,6 @@ export default function HomePage() {
                   </p>
                   <p className="text-xs text-zinc-500">{profile.openDays}</p>
                 </div>
-                <div>
-                  <p className="font-semibold text-zinc-900">100% Lokal</p>
-                  <p className="text-xs text-zinc-500">Foto wajah tidak dikirim ke server</p>
-                </div>
               </div>
             </div>
 
