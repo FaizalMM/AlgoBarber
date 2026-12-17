@@ -3,21 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   BarChart3,
-  Calendar,
-  CheckCircle2,
-  Clock,
   CreditCard,
   LayoutDashboard,
   LogOut,
   Plus,
   Scissors,
-  ShieldCheck,
   Trash2,
-  UserPlus,
-  Users,
-  XCircle,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { BarberLogo } from '@/components/Navbar';
@@ -45,14 +37,12 @@ export default function AdminDashboardPage() {
     null
   );
 
-  // Quick Walk-in Form State (4.5.3-b)
   const [walkInName, setWalkInName] = useState('');
   const [walkInPhone, setWalkInPhone] = useState('');
   const [walkInServiceId, setWalkInServiceId] = useState('svc-precision-cut');
   const [walkInStartNow, setWalkInStartNow] = useState(false);
   const [walkInSubmitting, setWalkInSubmitting] = useState(false);
 
-  // New Service Form State (Kelola Layanan)
   const [showNewService, setShowNewService] = useState(false);
   const [newSvcName, setNewSvcName] = useState('');
   const [newSvcCategory, setNewSvcCategory] = useState<Service['category']>('Haircut');
@@ -165,7 +155,7 @@ export default function AdminDashboardPage() {
       setWalkInPhone('');
       setFeedback({
         type: 'ok',
-        text: `Walk-in ${data.booking.customerName} dicatat pada slot ${data.booking.startTime}–${data.booking.endTime}.`,
+        text: `Walk-in ${data.booking.customerName} dijadwalkan pada ${data.booking.startTime}–${data.booking.endTime}.`,
       });
       await loadAll();
     } finally {
@@ -203,7 +193,7 @@ export default function AdminDashboardPage() {
     if (res.ok) {
       setNewSvcName('');
       setShowNewService(false);
-      setFeedback({ type: 'ok', text: 'Layanan baru berhasil ditambahkan.' });
+      setFeedback({ type: 'ok', text: 'Layanan baru ditambahkan.' });
       await loadAll();
     }
   };
@@ -221,7 +211,6 @@ export default function AdminDashboardPage() {
     [bookings, selectedDate]
   );
 
-  // Analytics metrics
   const analytics = useMemo(() => {
     const valid = bookings.filter((b) => b.status !== 'dibatalkan');
     const paid = valid.filter((b) => b.paymentStatus === 'lunas');
@@ -237,7 +226,6 @@ export default function AdminDashboardPage() {
     });
     return {
       totalBookings: bookings.length,
-      completedCount: bookings.filter((b) => b.status === 'selesai').length,
       totalRevenue,
       byMethod,
     };
@@ -245,35 +233,31 @@ export default function AdminDashboardPage() {
 
   if (!authLoading && (!user || user.role !== 'admin')) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#171412] p-4 text-[#f7f3ec]">
-        <div className="w-full max-w-md rounded-3xl border border-[#2f2924] bg-[#211d19] p-8 text-center shadow-2xl">
-          <ShieldCheck className="mx-auto h-11 w-11 text-[#c29b61]" />
-          <h1 className="font-display mt-4 text-2xl font-bold">
-            Akses Admin / Tukang Cukur
-          </h1>
-          <p className="mt-2 text-xs leading-relaxed text-[#bfb5a8]">
-            Halaman operasional antrean, pencatatan walk-in, dan verifikasi pembayaran
-            khusus untuk peran Admin (4.2.1-b).
+      <div className="flex min-h-screen items-center justify-center bg-[#faf9f7] p-4">
+        <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-7 text-center">
+          <h1 className="text-lg font-semibold text-zinc-900">Panel Admin Barber</h1>
+          <p className="mt-1.5 text-xs text-zinc-500">
+            Masuk dengan akun admin untuk mengelola antrean, walk-in, dan pembayaran.
           </p>
-          <div className="mt-6 flex flex-col gap-2.5">
+          <div className="mt-5 flex flex-col gap-2">
             <button
               type="button"
               onClick={handleQuickAdminDemoLogin}
-              className="rounded-xl bg-[#c29b61] px-5 py-3 text-xs font-bold text-[#171412] hover:bg-[#d2ad74]"
+              className="rounded-lg bg-zinc-900 py-2.5 text-xs font-medium text-white hover:bg-zinc-800"
             >
-              Masuk Cepat Demo Admin (admin@algobarber.id)
+              Masuk Demo Admin
             </button>
             <Link
               href="/login"
-              className="rounded-xl border border-[#3a332d] px-5 py-3 text-xs font-semibold text-[#e5ddd2] hover:bg-[#2b2622]"
+              className="rounded-lg border border-stone-200 py-2.5 text-xs font-medium text-zinc-700 hover:border-zinc-900"
             >
-              Ke Halaman Login
+              Halaman Login
             </Link>
             <Link
               href="/"
-              className="mt-1 text-xs text-[#8f867b] underline hover:text-white"
+              className="mt-2 text-xs text-zinc-400 hover:text-zinc-900"
             >
-              Kembali ke Beranda
+              ← Kembali ke Beranda
             </Link>
           </div>
         </div>
@@ -281,28 +265,28 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const crowdColor =
+  const crowdDot =
     queueStats?.crowdLevel === 'Ramai'
-      ? 'bg-red-100 text-red-700 border-red-200'
+      ? 'bg-red-500'
       : queueStats?.crowdLevel === 'Sedang'
-      ? 'bg-amber-100 text-amber-800 border-amber-200'
-      : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      ? 'bg-amber-500'
+      : 'bg-emerald-500';
 
   return (
-    <div className="flex min-h-screen bg-[#f7f3ec]">
-      {/* Dark Charcoal Sidebar matching Image 1 & 2 */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between bg-[#171412] p-5 text-[#e5ddd2] lg:flex">
+    <div className="flex min-h-screen bg-[#faf9f7]">
+      {/* Slim Light Sidebar */}
+      <aside className="hidden w-56 shrink-0 flex-col justify-between border-r border-stone-200 bg-white p-4 lg:flex">
         <div>
-          <Link href="/" className="block px-1">
-            <BarberLogo dark />
+          <Link href="/" className="block px-2 py-1">
+            <BarberLogo />
           </Link>
 
-          <nav className="mt-8 space-y-1.5">
+          <nav className="mt-6 space-y-1">
             {[
-              { id: 'overview', label: 'Overview & Antrean', icon: LayoutDashboard },
-              { id: 'services', label: 'Kelola Layanan', icon: Scissors },
-              { id: 'payments', label: 'Status Pembayaran', icon: CreditCard },
-              { id: 'analytics', label: 'Laporan & Analitik', icon: BarChart3 },
+              { id: 'overview', label: 'Antrean', icon: LayoutDashboard },
+              { id: 'services', label: 'Layanan', icon: Scissors },
+              { id: 'payments', label: 'Pembayaran', icon: CreditCard },
+              { id: 'analytics', label: 'Analitik', icon: BarChart3 },
             ].map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -311,10 +295,10 @@ export default function AdminDashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setTab(item.id as AdminTab)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     active
-                      ? 'bg-[#c29b61] text-[#171412]'
-                      : 'text-[#c2b8ac] hover:bg-[#24201c] hover:text-white'
+                      ? 'bg-zinc-900 text-white'
+                      : 'text-zinc-600 hover:bg-stone-100 hover:text-zinc-900'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
@@ -325,22 +309,22 @@ export default function AdminDashboardPage() {
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-[#2c2621] pt-4">
-          <div className="rounded-xl bg-[#221e1a] p-3 text-xs">
-            <p className="font-bold text-white">{user?.name}</p>
-            <p className="text-[11px] text-[#a67f45]">Role: Admin / Barber</p>
+        <div className="space-y-2 border-t border-stone-100 pt-3">
+          <div className="px-2 text-xs">
+            <p className="font-medium text-zinc-900 truncate">{user?.name}</p>
+            <p className="text-[11px] text-zinc-400">Admin</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-1.5">
             <Link
               href="/"
-              className="flex-1 rounded-xl border border-[#36302a] py-2 text-center text-xs font-semibold hover:bg-[#24201c]"
+              className="flex-1 rounded-lg border border-stone-200 py-1.5 text-center text-xs text-zinc-700 hover:border-zinc-900"
             >
               Situs Utama
             </Link>
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center justify-center rounded-xl border border-[#36302a] px-3 py-2 text-xs hover:bg-[#24201c]"
+              className="rounded-lg border border-stone-200 p-1.5 text-zinc-500 hover:text-zinc-900"
               title="Keluar"
             >
               <LogOut className="h-4 w-4" />
@@ -349,39 +333,28 @@ export default function AdminDashboardPage() {
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main Workspace */}
       <div className="flex-1">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#e4ddd1] bg-white/90 px-4 py-3.5 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 px-4 py-3.5 backdrop-blur-md sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-bold tracking-wider text-[#a67f45] uppercase">
-                AlgoBarber Operational Command
-              </p>
-              <h1 className="font-display text-xl font-bold text-[#171412]">
-                {tab === 'overview' && 'Operasional Barbershop & Antrean'}
-                {tab === 'services' && 'Kelola Layanan & Tarif'}
-                {tab === 'payments' && 'Verifikasi & Status Pembayaran'}
-                {tab === 'analytics' && 'Laporan & Analitik Bisnis'}
-              </h1>
-            </div>
+            <h1 className="text-lg font-semibold text-zinc-900">
+              {tab === 'overview' && 'Antrean & Operasional'}
+              {tab === 'services' && 'Kelola Layanan'}
+              {tab === 'payments' && 'Pembayaran'}
+              {tab === 'analytics' && 'Analitik'}
+            </h1>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${crowdColor}`}
-              >
-                <Users className="h-3.5 w-3.5" />
-                Keramaian: {queueStats?.crowdLevel ?? 'Sepi'}
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 text-xs text-zinc-600">
+                <span className={`h-2 w-2 rounded-full ${crowdDot}`} />
+                {queueStats?.crowdLevel ?? 'Sepi'}
               </span>
-              <div className="flex items-center gap-1.5 rounded-xl border border-[#d6ccbc] bg-[#f7f3ec] px-3 py-1.5 text-xs font-semibold">
-                <Calendar className="h-3.5 w-3.5 text-[#a67f45]" />
-                <input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="bg-transparent outline-none"
-                />
-              </div>
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-900"
+              />
             </div>
           </div>
 
@@ -399,10 +372,10 @@ export default function AdminDashboardPage() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                   tab === id
-                    ? 'bg-[#171412] text-white'
-                    : 'bg-[#f7f3ec] text-[#6b6359]'
+                    ? 'bg-zinc-900 text-white'
+                    : 'bg-stone-100 text-zinc-600'
                 }`}
               >
                 {label}
@@ -411,10 +384,10 @@ export default function AdminDashboardPage() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-7xl p-4 sm:p-8">
+        <main className="mx-auto max-w-6xl p-4 sm:p-8">
           {feedback && (
             <div
-              className={`mb-5 rounded-2xl border px-4 py-3 text-xs font-medium ${
+              className={`mb-5 rounded-lg border px-3.5 py-2.5 text-xs ${
                 feedback.type === 'ok'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                   : 'border-red-200 bg-red-50 text-red-700'
@@ -424,183 +397,176 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* KPI Strip */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-[#e4ddd1] bg-white p-5">
-              <p className="text-xs text-[#6b6359]">Reservasi Hari Ini</p>
-              <p className="mt-1 text-3xl font-extrabold text-[#171412] tabular-nums">
+          {/* Clean 4-Metric Strip */}
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <p className="text-xs text-zinc-500">Reservasi Hari Ini</p>
+              <p className="mt-1 text-2xl font-semibold text-zinc-900 tabular-nums">
                 {queueStats?.todayBookingsCount ?? 0}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#e4ddd1] bg-white p-5">
-              <p className="text-xs text-[#6b6359]">Antrean Aktif</p>
-              <p className="mt-1 text-3xl font-extrabold text-[#a67f45] tabular-nums">
-                {queueStats?.activeCount ?? 0} Pelanggan
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <p className="text-xs text-zinc-500">Antrean Aktif</p>
+              <p className="mt-1 text-2xl font-semibold text-zinc-900 tabular-nums">
+                {queueStats?.activeCount ?? 0}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#e4ddd1] bg-white p-5">
-              <p className="text-xs text-[#6b6359]">Estimasi Waktu Tunggu (4.5.2)</p>
-              <p className="mt-1 text-3xl font-extrabold text-[#171412] tabular-nums">
-                ~{queueStats?.estimatedWaitMinutes ?? 0} Menit
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <p className="text-xs text-zinc-500">Estimasi Tunggu</p>
+              <p className="mt-1 text-2xl font-semibold text-zinc-900 tabular-nums">
+                {queueStats?.estimatedWaitMinutes ?? 0} mnt
               </p>
             </div>
-            <div className="rounded-2xl border border-[#e4ddd1] bg-[#171412] p-5 text-white">
-              <p className="text-xs text-[#c8bfb4]">Pendapatan Lunas Hari Ini</p>
-              <p className="mt-1 text-2xl font-extrabold text-[#c29b61] tabular-nums">
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <p className="text-xs text-zinc-500">Pendapatan Lunas</p>
+              <p className="mt-1 text-2xl font-semibold text-zinc-900 tabular-nums">
                 {formatRupiah(queueStats?.todayRevenue ?? 0)}
               </p>
             </div>
           </div>
 
-          {/* TAB 1: OVERVIEW & ANTREAN */}
+          {/* TAB 1: ANTREAN */}
           {tab === 'overview' && (
             <div className="mt-6 grid gap-6 lg:grid-cols-12">
-              {/* Queue List */}
-              <div className="space-y-4 lg:col-span-8">
-                <div className="rounded-3xl border border-[#e4ddd1] bg-white p-6">
-                  <div className="flex items-center justify-between border-b border-[#efe8dc] pb-4">
-                    <div>
-                      <h2 className="text-base font-bold text-[#171412]">
-                        Daftar Antrean & Booking ({selectedDate})
-                      </h2>
-                      <p className="text-xs text-[#6b6359]">
-                        Kelola status layanan, keterlambatan &gt;2 antrean, dan pembatalan slot.
-                      </p>
-                    </div>
+              <div className="lg:col-span-8">
+                <div className="rounded-xl border border-stone-200 bg-white p-5">
+                  <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <h2 className="text-sm font-semibold text-zinc-900">
+                      Jadwal {selectedDate}
+                    </h2>
+                    <span className="text-xs text-zinc-400">
+                      {filteredBookings.length} booking
+                    </span>
                   </div>
 
                   {loading ? (
-                    <p className="py-8 text-center text-xs text-[#6b6359]">
+                    <p className="py-8 text-center text-xs text-zinc-500">
                       Memuat jadwal...
                     </p>
                   ) : filteredBookings.length === 0 ? (
-                    <p className="py-8 text-center text-xs text-[#6b6359]">
-                      Tidak ada jadwal booking pada tanggal {selectedDate}.
+                    <p className="py-8 text-center text-xs text-zinc-400">
+                      Belum ada jadwal pada tanggal {selectedDate}.
                     </p>
                   ) : (
-                    <div className="mt-4 space-y-3">
+                    <div className="divide-y divide-stone-100">
                       {filteredBookings.map((b) => (
                         <div
                           key={b.id}
-                          className="rounded-2xl border border-[#e4ddd1] bg-[#faf8f4] p-4"
+                          className="flex flex-wrap items-start justify-between gap-3 py-4"
                         >
-                          <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-md bg-[#171412] px-2 py-0.5 text-[11px] font-bold text-[#c29b61] tabular-nums">
-                                  {b.startTime}–{b.endTime}
-                                </span>
-                                <span className="text-xs font-bold text-[#171412]">
-                                  {b.customerName}
-                                </span>
-                                <span className="rounded-full border border-[#d6ccbc] bg-white px-2 py-0.5 text-[10px] font-semibold uppercase">
-                                  {b.source}
-                                </span>
-                                <span
-                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                                    b.status === 'dilayani'
-                                      ? 'bg-emerald-100 text-emerald-800'
-                                      : b.status === 'menunggu'
-                                      ? 'bg-amber-100 text-amber-800'
-                                      : b.status === 'dibatalkan'
-                                      ? 'bg-red-100 text-red-700'
-                                      : 'bg-[#e8e1d5] text-[#5c544b]'
-                                  }`}
-                                >
-                                  {b.status}
-                                </span>
-                              </div>
-                              <p className="mt-1.5 text-xs text-[#5c544b]">
-                                {b.services.map((s) => s.name).join(' + ')} ·{' '}
-                                <strong>{b.totalDuration} mnt</strong> ·{' '}
-                                <strong className="tabular-nums">
-                                  {formatRupiah(b.totalPrice)}
-                                </strong>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                              <span className="font-semibold text-zinc-900 tabular-nums">
+                                {b.startTime}–{b.endTime}
+                              </span>
+                              <span className="font-medium text-zinc-900">
+                                {b.customerName}
+                              </span>
+                              <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] text-zinc-500 uppercase">
+                                {b.source}
+                              </span>
+                              <span
+                                className={`rounded px-2 py-0.5 text-[10px] font-medium capitalize ${
+                                  b.status === 'dilayani'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : b.status === 'menunggu'
+                                    ? 'bg-amber-50 text-amber-800'
+                                    : b.status === 'dibatalkan'
+                                    ? 'bg-red-50 text-red-700'
+                                    : 'bg-stone-100 text-zinc-600'
+                                }`}
+                              >
+                                {b.status}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-xs text-zinc-500">
+                              {b.services.map((s) => s.name).join(' + ')} ·{' '}
+                              {b.totalDuration} mnt ·{' '}
+                              <span className="tabular-nums">
+                                {formatRupiah(b.totalPrice)}
+                              </span>
+                            </p>
+                            {b.lateQueueCount > 0 && b.status === 'menunggu' && (
+                              <p className="mt-1 text-[11px] text-amber-700">
+                                Terlambat {b.lateQueueCount} antrean (maks 2)
                               </p>
-                              {b.lateQueueCount > 0 && b.status === 'menunggu' && (
-                                <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
-                                  <AlertTriangle className="h-3 w-3" />
-                                  Terlambat {b.lateQueueCount} antrean (Batas maks: 2)
-                                </p>
-                              )}
-                              {b.cancelReason && (
-                                <p className="mt-1 text-[11px] text-red-600">
-                                  {b.cancelReason}
-                                </p>
-                              )}
-                            </div>
+                            )}
+                            {b.cancelReason && (
+                              <p className="mt-1 text-[11px] text-red-600">
+                                {b.cancelReason}
+                              </p>
+                            )}
+                          </div>
 
-                            <div className="flex flex-wrap gap-1.5">
-                              {b.status === 'menunggu' && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateBooking(
-                                        b.id,
-                                        { status: 'dilayani' },
-                                        `${b.customerName} sekarang sedang dilayani.`
-                                      )
-                                    }
-                                    className="rounded-lg bg-[#171412] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#2c2723]"
-                                  >
-                                    Mulai Layani
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const nextLate = b.lateQueueCount + 1;
-                                      updateBooking(
-                                        b.id,
-                                        { lateQueueCount: nextLate },
-                                        nextLate > 2
-                                          ? `${b.customerName} terlambat >2 antrean dan dibatalkan otomatis (slot bebas).`
-                                          : `Keterlambatan ${b.customerName} dicatat (${nextLate} antrean).`
-                                      );
-                                    }}
-                                    className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
-                                  >
-                                    +1 Telat ({b.lateQueueCount})
-                                  </button>
-                                </>
-                              )}
-
-                              {b.status === 'dilayani' && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {b.status === 'menunggu' && (
+                              <>
                                 <button
                                   type="button"
                                   onClick={() =>
                                     updateBooking(
                                       b.id,
-                                      { status: 'selesai', paymentStatus: 'lunas' },
-                                      `Layanan ${b.customerName} selesai & ditandai Lunas.`
+                                      { status: 'dilayani' },
+                                      `${b.customerName} sedang dilayani.`
                                     )
                                   }
-                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                                  className="rounded-lg bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-white"
                                 >
-                                  <CheckCircle2 className="h-3.5 w-3.5" />
-                                  Selesai & Lunas
+                                  Layani
                                 </button>
-                              )}
-
-                              {(b.status === 'menunggu' || b.status === 'dilayani') && (
                                 <button
                                   type="button"
-                                  onClick={() =>
+                                  onClick={() => {
+                                    const nextLate = b.lateQueueCount + 1;
                                     updateBooking(
                                       b.id,
-                                      {
-                                        status: 'dibatalkan',
-                                        cancelReason: 'Dibatalkan oleh admin/barber.',
-                                      },
-                                      `Booking ${b.bookingCode} dibatalkan dan slot dibebaskan.`
-                                    )
-                                  }
-                                  className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-semibold text-red-700 hover:bg-red-100"
+                                      { lateQueueCount: nextLate },
+                                      nextLate > 2
+                                        ? `${b.customerName} dibatalkan otomatis karena telat >2 antrean.`
+                                        : `Telat dicatat (${nextLate} antrean).`
+                                    );
+                                  }}
+                                  className="rounded-lg border border-stone-200 px-2.5 py-1.5 text-[11px] text-zinc-700 hover:border-zinc-900"
                                 >
-                                  Batalkan
+                                  +1 Telat
                                 </button>
-                              )}
-                            </div>
+                              </>
+                            )}
+
+                            {b.status === 'dilayani' && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateBooking(
+                                    b.id,
+                                    { status: 'selesai', paymentStatus: 'lunas' },
+                                    `${b.customerName} selesai & lunas.`
+                                  )
+                                }
+                                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white"
+                              >
+                                Selesai & Lunas
+                              </button>
+                            )}
+
+                            {(b.status === 'menunggu' || b.status === 'dilayani') && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateBooking(
+                                    b.id,
+                                    {
+                                      status: 'dibatalkan',
+                                      cancelReason: 'Dibatalkan oleh admin.',
+                                    },
+                                    `Booking ${b.bookingCode} dibatalkan.`
+                                  )
+                                }
+                                className="rounded-lg border border-stone-200 px-2.5 py-1.5 text-[11px] text-red-600 hover:bg-red-50"
+                              >
+                                Batal
+                              </button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -609,57 +575,46 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Quick Walk-In Input matching Image 1 (4.5.3-b) */}
+              {/* Compact Walk-in Form */}
               <div className="lg:col-span-4">
-                <div className="sticky top-24 rounded-3xl border border-[#e4ddd1] bg-white p-6 shadow-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#171412] text-[#c29b61]">
-                      <UserPlus className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#171412]">
-                        Input Walk-in Cepat (4.5.1-a)
-                      </h3>
-                      <p className="text-[11px] text-[#6b6359]">
-                        Catat pelanggan datang langsung tanpa bentrok
-                      </p>
-                    </div>
-                  </div>
+                <div className="sticky top-24 rounded-xl border border-stone-200 bg-white p-5">
+                  <h3 className="text-sm font-semibold text-zinc-900">
+                    Tambah Walk-in
+                  </h3>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    Slot otomatis mengikuti jadwal kosong terdekat.
+                  </p>
 
-                  <form onSubmit={handleWalkInSubmit} className="mt-4 space-y-3.5">
+                  <form onSubmit={handleWalkInSubmit} className="mt-4 space-y-3">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#3b352f]">
-                        Nama Pelanggan
-                      </label>
+                      <label className="mb-1 block text-xs text-zinc-600">Nama</label>
                       <input
                         type="text"
                         required
                         value={walkInName}
                         onChange={(e) => setWalkInName(e.target.value)}
-                        placeholder="Mis. Dimas Pratama"
-                        className="w-full rounded-xl border border-[#dcd3c4] bg-[#faf8f4] px-3.5 py-2 text-xs outline-none focus:border-[#c29b61] focus:bg-white"
+                        placeholder="Nama pelanggan"
+                        className="w-full rounded-lg border border-stone-200 px-3 py-2 text-xs outline-none focus:border-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#3b352f]">
-                        No. HP (Opsional)
+                      <label className="mb-1 block text-xs text-zinc-600">
+                        No. HP (opsional)
                       </label>
                       <input
                         type="tel"
                         value={walkInPhone}
                         onChange={(e) => setWalkInPhone(e.target.value)}
                         placeholder="0812..."
-                        className="w-full rounded-xl border border-[#dcd3c4] bg-[#faf8f4] px-3.5 py-2 text-xs outline-none focus:border-[#c29b61] focus:bg-white"
+                        className="w-full rounded-lg border border-stone-200 px-3 py-2 text-xs outline-none focus:border-zinc-900"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#3b352f]">
-                        Pilih Layanan
-                      </label>
+                      <label className="mb-1 block text-xs text-zinc-600">Layanan</label>
                       <select
                         value={walkInServiceId}
                         onChange={(e) => setWalkInServiceId(e.target.value)}
-                        className="w-full rounded-xl border border-[#dcd3c4] bg-[#faf8f4] px-3 py-2 text-xs outline-none focus:border-[#c29b61] focus:bg-white"
+                        className="w-full rounded-lg border border-stone-200 px-3 py-2 text-xs outline-none focus:border-zinc-900"
                       >
                         {services
                           .filter((s) => s.isActive)
@@ -670,22 +625,21 @@ export default function AdminDashboardPage() {
                           ))}
                       </select>
                     </div>
-                    <label className="flex items-center gap-2 text-xs font-medium text-[#3b352f]">
+                    <label className="flex items-center gap-2 text-xs text-zinc-700">
                       <input
                         type="checkbox"
                         checked={walkInStartNow}
                         onChange={(e) => setWalkInStartNow(e.target.checked)}
-                        className="h-4 w-4 accent-[#171412]"
+                        className="h-3.5 w-3.5 accent-zinc-900"
                       />
-                      Langsung layani di kursi sekarang
+                      Layani sekarang
                     </label>
                     <button
                       type="submit"
                       disabled={walkInSubmitting}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#171412] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#2c2723] disabled:opacity-50"
+                      className="w-full rounded-lg bg-zinc-900 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
                     >
-                      <Plus className="h-4 w-4 text-[#c29b61]" />
-                      {walkInSubmitting ? 'Menyimpan...' : 'Tambahkan ke Antrean'}
+                      {walkInSubmitting ? 'Menyimpan...' : 'Catat Walk-in'}
                     </button>
                   </form>
                 </div>
@@ -693,47 +647,40 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* TAB 2: KELOLA LAYANAN (Image 2) */}
+          {/* TAB 2: LAYANAN */}
           {tab === 'services' && (
-            <div className="mt-6 rounded-3xl border border-[#e4ddd1] bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efe8dc] pb-4">
-                <div>
-                  <h2 className="text-base font-bold text-[#171412]">
-                    Kelola Layanan & Tarif
-                  </h2>
-                  <p className="text-xs text-[#6b6359]">
-                    Atur layanan, harga, durasi, dan ketersediaan aktif.
-                  </p>
-                </div>
+            <div className="mt-6 rounded-xl border border-stone-200 bg-white p-5">
+              <div className="flex items-center justify-between border-b border-stone-100 pb-4">
+                <h2 className="text-sm font-semibold text-zinc-900">Daftar Layanan</h2>
                 <button
                   type="button"
                   onClick={() => setShowNewService((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#171412] px-4 py-2 text-xs font-bold text-white"
+                  className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white"
                 >
-                  <Plus className="h-3.5 w-3.5 text-[#c29b61]" />
-                  Tambah Layanan
+                  <Plus className="h-3.5 w-3.5" />
+                  Tambah
                 </button>
               </div>
 
               {showNewService && (
                 <form
                   onSubmit={handleCreateService}
-                  className="mt-4 grid gap-3 rounded-2xl border border-[#e4ddd1] bg-[#f7f3ec] p-4 sm:grid-cols-5"
+                  className="mt-4 grid gap-2.5 rounded-lg border border-stone-200 bg-[#faf9f7] p-3.5 sm:grid-cols-5"
                 >
                   <input
                     type="text"
                     required
                     value={newSvcName}
                     onChange={(e) => setNewSvcName(e.target.value)}
-                    placeholder="Nama layanan baru"
-                    className="rounded-xl border border-[#dcd3c4] bg-white px-3 py-2 text-xs sm:col-span-2"
+                    placeholder="Nama layanan"
+                    className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs sm:col-span-2"
                   />
                   <select
                     value={newSvcCategory}
                     onChange={(e) =>
                       setNewSvcCategory(e.target.value as Service['category'])
                     }
-                    className="rounded-xl border border-[#dcd3c4] bg-white px-3 py-2 text-xs"
+                    className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs"
                   >
                     <option value="Haircut">Haircut</option>
                     <option value="Beard">Beard</option>
@@ -745,8 +692,8 @@ export default function AdminDashboardPage() {
                     required
                     value={newSvcPrice}
                     onChange={(e) => setNewSvcPrice(e.target.value)}
-                    placeholder="Harga (Rp)"
-                    className="rounded-xl border border-[#dcd3c4] bg-white px-3 py-2 text-xs"
+                    placeholder="Harga"
+                    className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs"
                   />
                   <div className="flex gap-2">
                     <input
@@ -755,11 +702,11 @@ export default function AdminDashboardPage() {
                       value={newSvcDuration}
                       onChange={(e) => setNewSvcDuration(e.target.value)}
                       placeholder="Menit"
-                      className="w-20 rounded-xl border border-[#dcd3c4] bg-white px-2.5 py-2 text-xs"
+                      className="w-16 rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-xs"
                     />
                     <button
                       type="submit"
-                      className="flex-1 rounded-xl bg-[#171412] px-3 py-2 text-xs font-bold text-white"
+                      className="flex-1 rounded-lg bg-zinc-900 text-xs font-medium text-white"
                     >
                       Simpan
                     </button>
@@ -770,57 +717,48 @@ export default function AdminDashboardPage() {
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#efe8dc] text-[#6b6359]">
-                      <th className="py-3 pr-4">Layanan</th>
-                      <th className="py-3 pr-4">Kategori</th>
-                      <th className="py-3 pr-4">Durasi</th>
-                      <th className="py-3 pr-4">Harga</th>
-                      <th className="py-3 pr-4">Status</th>
-                      <th className="py-3 text-right">Aksi</th>
+                    <tr className="border-b border-stone-100 text-zinc-400">
+                      <th className="py-2.5 pr-4 font-medium">Layanan</th>
+                      <th className="py-2.5 pr-4 font-medium">Kategori</th>
+                      <th className="py-2.5 pr-4 font-medium">Durasi</th>
+                      <th className="py-2.5 pr-4 font-medium">Tarif</th>
+                      <th className="py-2.5 pr-4 font-medium">Status</th>
+                      <th className="py-2.5 text-right font-medium">Hapus</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#efe8dc]">
+                  <tbody className="divide-y divide-stone-100">
                     {services.map((svc) => (
                       <tr key={svc.id}>
-                        <td className="py-3.5 pr-4 font-bold text-[#171412]">
-                          <div className="flex items-center gap-3">
-                            <img
-                              src={svc.image}
-                              alt={svc.name}
-                              className="h-9 w-9 rounded-lg object-cover"
-                            />
-                            <span>{svc.name}</span>
-                          </div>
+                        <td className="py-3 pr-4 font-medium text-zinc-900">
+                          {svc.name}
                         </td>
-                        <td className="py-3.5 pr-4 text-[#6b6359]">{svc.category}</td>
-                        <td className="py-3.5 pr-4 tabular-nums">
-                          <Clock className="mr-1 inline h-3.5 w-3.5 text-[#a67f45]" />
+                        <td className="py-3 pr-4 text-zinc-500">{svc.category}</td>
+                        <td className="py-3 pr-4 text-zinc-600 tabular-nums">
                           {svc.durationMinutes} mnt
                         </td>
-                        <td className="py-3.5 pr-4 font-bold tabular-nums">
+                        <td className="py-3 pr-4 font-medium text-zinc-900 tabular-nums">
                           {formatRupiah(svc.price)}
                         </td>
-                        <td className="py-3.5 pr-4">
+                        <td className="py-3 pr-4">
                           <button
                             type="button"
                             onClick={() => handleToggleService(svc)}
-                            className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                            className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
                               svc.isActive
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-stone-200 text-stone-600'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-stone-100 text-zinc-500'
                             }`}
                           >
                             {svc.isActive ? 'Aktif' : 'Nonaktif'}
                           </button>
                         </td>
-                        <td className="py-3.5 text-right">
+                        <td className="py-3 text-right">
                           <button
                             type="button"
                             onClick={() => handleDeleteService(svc)}
-                            className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
-                            title="Hapus Layanan"
+                            className="rounded p-1 text-zinc-400 hover:text-red-600"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </td>
                       </tr>
@@ -831,91 +769,81 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* TAB 3: STATUS PEMBAYARAN (4.7.2-b) */}
+          {/* TAB 3: PEMBAYARAN */}
           {tab === 'payments' && (
-            <div className="mt-6 rounded-3xl border border-[#e4ddd1] bg-white p-6">
-              <h2 className="text-base font-bold text-[#171412]">
-                Manajemen Nominal & Status Pembayaran (4.7.2-b)
+            <div className="mt-6 rounded-xl border border-stone-200 bg-white p-5">
+              <h2 className="text-sm font-semibold text-zinc-900">
+                Verifikasi Pembayaran
               </h2>
-              <p className="text-xs text-[#6b6359]">
-                Verifikasi transfer QRIS/E-Wallet atau ubah status pembayaran pelanggan.
-              </p>
-
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#efe8dc] text-[#6b6359]">
-                      <th className="py-3 pr-4">Kode & Pelanggan</th>
-                      <th className="py-3 pr-4">Jadwal</th>
-                      <th className="py-3 pr-4">Nominal</th>
-                      <th className="py-3 pr-4">Metode</th>
-                      <th className="py-3 pr-4">Status Bayar</th>
-                      <th className="py-3 text-right">Aksi Cepat</th>
+                    <tr className="border-b border-stone-100 text-zinc-400">
+                      <th className="py-2.5 pr-4 font-medium">Kode & Pelanggan</th>
+                      <th className="py-2.5 pr-4 font-medium">Jadwal</th>
+                      <th className="py-2.5 pr-4 font-medium">Nominal</th>
+                      <th className="py-2.5 pr-4 font-medium">Metode</th>
+                      <th className="py-2.5 pr-4 font-medium">Status</th>
+                      <th className="py-2.5 text-right font-medium">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#efe8dc]">
+                  <tbody className="divide-y divide-stone-100">
                     {bookings.map((b) => (
                       <tr key={b.id}>
-                        <td className="py-3.5 pr-4">
-                          <p className="font-bold text-[#171412]">{b.bookingCode}</p>
-                          <p className="text-[#6b6359]">{b.customerName}</p>
+                        <td className="py-3 pr-4">
+                          <p className="font-medium text-zinc-900">{b.bookingCode}</p>
+                          <p className="text-zinc-500">{b.customerName}</p>
                         </td>
-                        <td className="py-3.5 pr-4 tabular-nums">
+                        <td className="py-3 pr-4 text-zinc-600 tabular-nums">
                           {b.date} · {b.startTime}
                         </td>
-                        <td className="py-3.5 pr-4 font-bold tabular-nums">
+                        <td className="py-3 pr-4 font-medium text-zinc-900 tabular-nums">
                           {formatRupiah(b.totalPrice)}
                         </td>
-                        <td className="py-3.5 pr-4">{b.paymentMethod}</td>
-                        <td className="py-3.5 pr-4">
+                        <td className="py-3 pr-4 text-zinc-600">{b.paymentMethod}</td>
+                        <td className="py-3 pr-4">
                           <span
-                            className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ${
+                            className={`rounded-md px-2 py-0.5 text-[11px] font-medium capitalize ${
                               b.paymentStatus === 'lunas'
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-emerald-50 text-emerald-700'
                                 : b.paymentStatus === 'menunggu_verifikasi'
-                                ? 'bg-amber-100 text-amber-800'
-                                : b.paymentStatus === 'refund'
-                                ? 'bg-purple-100 text-purple-800'
-                                : 'bg-stone-100 text-stone-700'
+                                ? 'bg-amber-50 text-amber-800'
+                                : 'bg-stone-100 text-zinc-600'
                             }`}
                           >
                             {b.paymentStatus.replace('_', ' ')}
                           </span>
                         </td>
-                        <td className="py-3.5 text-right">
-                          <div className="inline-flex gap-1.5">
-                            {b.paymentStatus !== 'lunas' && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateBooking(
-                                    b.id,
-                                    { paymentStatus: 'lunas' },
-                                    `Pembayaran ${b.bookingCode} dikonfirmasi Lunas.`
-                                  )
-                                }
-                                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
-                              >
-                                Tandai Lunas
-                              </button>
-                            )}
-                            {b.paymentStatus === 'lunas' && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateBooking(
-                                    b.id,
-                                    { paymentStatus: 'belum_bayar' },
-                                    `Status pembayaran ${b.bookingCode} dikembalikan ke Belum Bayar.`
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#d6ccbc] px-2.5 py-1.5 text-[11px] font-semibold text-[#5c544b]"
-                              >
-                                <XCircle className="h-3 w-3" />
-                                Reset
-                              </button>
-                            )}
-                          </div>
+                        <td className="py-3 text-right">
+                          {b.paymentStatus !== 'lunas' ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateBooking(
+                                  b.id,
+                                  { paymentStatus: 'lunas' },
+                                  `Pembayaran ${b.bookingCode} ditandai Lunas.`
+                                )
+                              }
+                              className="rounded-lg bg-zinc-900 px-3 py-1 text-[11px] font-medium text-white"
+                            >
+                              Tandai Lunas
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateBooking(
+                                  b.id,
+                                  { paymentStatus: 'belum_bayar' },
+                                  `Pembayaran ${b.bookingCode} direset.`
+                                )
+                              }
+                              className="rounded-lg border border-stone-200 px-2.5 py-1 text-[11px] text-zinc-600"
+                            >
+                              Reset
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -925,23 +853,17 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* TAB 4: LAPORAN & ANALITIK (Image 2) */}
+          {/* TAB 4: ANALITIK */}
           {tab === 'analytics' && (
             <div className="mt-6 grid gap-6 lg:grid-cols-12">
-              <div className="rounded-3xl border border-[#e4ddd1] bg-white p-6 lg:col-span-7">
-                <h2 className="text-base font-bold text-[#171412]">
-                  Ringkasan Performa & Tren Booking
-                </h2>
-                <p className="text-xs text-[#6b6359]">
-                  Total pendapatan lunas:{' '}
-                  <strong className="text-[#a67f45]">
-                    {formatRupiah(analytics.totalRevenue)}
-                  </strong>{' '}
-                  dari {analytics.totalBookings} total transaksi.
+              <div className="rounded-xl border border-stone-200 bg-white p-5 lg:col-span-7">
+                <h2 className="text-sm font-semibold text-zinc-900">Tren Mingguan</h2>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Total pendapatan lunas: {formatRupiah(analytics.totalRevenue)} (
+                  {analytics.totalBookings} transaksi)
                 </p>
 
-                {/* Clean Bar Chart */}
-                <div className="mt-6 flex h-48 items-end gap-4 border-b border-[#e4ddd1] px-2 pb-2">
+                <div className="mt-6 flex h-44 items-end gap-3 border-b border-stone-100 pb-2">
                   {[
                     { label: 'Sen', val: 58 },
                     { label: 'Sel', val: 72 },
@@ -954,25 +876,19 @@ export default function AdminDashboardPage() {
                     <div key={bar.label} className="flex flex-1 flex-col items-center gap-2">
                       <div
                         style={{ height: `${bar.val}%` }}
-                        className="w-full max-w-[36px] rounded-t-xl bg-gradient-to-t from-[#171412] to-[#c29b61]"
+                        className="w-full max-w-[32px] rounded-t-md bg-zinc-900"
                       />
-                      <span className="text-[11px] font-semibold text-[#6b6359]">
-                        {bar.label}
-                      </span>
+                      <span className="text-[11px] text-zinc-500">{bar.label}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-[#e4ddd1] bg-white p-6 lg:col-span-5">
-                <h2 className="text-base font-bold text-[#171412]">
-                  Distribusi Metode Pembayaran
+              <div className="rounded-xl border border-stone-200 bg-white p-5 lg:col-span-5">
+                <h2 className="text-sm font-semibold text-zinc-900">
+                  Metode Pembayaran
                 </h2>
-                <p className="text-xs text-[#6b6359]">
-                  Berdasarkan booking aktif dan selesai saat ini
-                </p>
-
-                <div className="mt-5 space-y-3.5">
+                <div className="mt-4 space-y-3">
                   {(Object.keys(analytics.byMethod) as PaymentMethod[]).map((method) => {
                     const count = analytics.byMethod[method];
                     const total = Math.max(
@@ -982,16 +898,16 @@ export default function AdminDashboardPage() {
                     const pct = Math.round((count / total) * 100);
                     return (
                       <div key={method}>
-                        <div className="mb-1 flex justify-between text-xs font-semibold">
-                          <span>{method}</span>
-                          <span className="tabular-nums">
+                        <div className="mb-1 flex justify-between text-xs">
+                          <span className="text-zinc-700">{method}</span>
+                          <span className="font-medium text-zinc-900 tabular-nums">
                             {count} ({pct}%)
                           </span>
                         </div>
-                        <div className="h-2.5 overflow-hidden rounded-full bg-[#efe8dc]">
+                        <div className="h-2 overflow-hidden rounded-full bg-stone-100">
                           <div
                             style={{ width: `${pct}%` }}
-                            className="h-full rounded-full bg-[#c29b61]"
+                            className="h-full rounded-full bg-zinc-900"
                           />
                         </div>
                       </div>

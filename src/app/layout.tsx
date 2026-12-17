@@ -3,9 +3,9 @@ import { AuthProvider } from '@/components/AuthProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'AlgoBarber — Smart Barber, Smarter You.',
+  title: 'AlgoBarber — Smart Barber, Smarter You',
   description:
-    'Platform Pemesanan dan Simulasi Gaya Rambut Berbasis Kecerdasan Buatan. Smart Booking anti-bentrok dan AI Face-Shape Recommendation.',
+    'Pemesanan jadwal potong rambut tanpa antre dan simulasi gaya rambut berbasis deteksi bentuk wajah.',
 };
 
 export default function RootLayout({
@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen bg-[#f7f3ec] text-[#171412] selection:bg-[#c29b61]/30">
+      <body className="min-h-screen bg-[#faf9f7] text-zinc-900 selection:bg-zinc-900 selection:text-white">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

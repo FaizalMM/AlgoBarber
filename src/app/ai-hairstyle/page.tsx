@@ -2,17 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Camera,
-  CheckCircle2,
-  Lock,
-  RefreshCw,
-  ScanFace,
-  ShieldCheck,
-  Sparkles,
-  Upload,
-} from 'lucide-react';
+import { Camera, Lock, RefreshCw, Upload } from 'lucide-react';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { analyzeFaceClientSide, type FaceAnalysisResult } from '@/lib/face-detector';
@@ -26,8 +16,8 @@ const SAMPLE_PORTRAITS: Array<{
   src: string;
   hint: FaceShapeType;
 }> = [
-  { label: 'Sampel Wajah Oval', src: '/images/sample-oval.jpg', hint: 'Oval' },
-  { label: 'Sampel Wajah Kotak', src: '/images/hero-portrait.jpg', hint: 'Kotak' },
+  { label: 'Oval', src: '/images/sample-oval.jpg', hint: 'Oval' },
+  { label: 'Kotak', src: '/images/hero-portrait.jpg', hint: 'Kotak' },
 ];
 
 export default function AiHairstylePage() {
@@ -46,6 +36,7 @@ export default function AiHairstylePage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const scanInFlightRef = useRef(false);
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -70,12 +61,10 @@ export default function AiHairstylePage() {
     const w = canvas.width;
     const h = canvas.height;
 
-    // Draw facial contour guides
-    ctx.strokeStyle = 'rgba(194, 155, 97, 0.85)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 1.25;
     ctx.setLineDash([4, 4]);
 
-    // Forehead to chin axis
     if (landmarks[0] && landmarks[1]) {
       ctx.beginPath();
       ctx.moveTo(landmarks[0].x * w, landmarks[0].y * h);
@@ -83,7 +72,6 @@ export default function AiHairstylePage() {
       ctx.stroke();
     }
 
-    // Cheekbone horizontal axis
     if (landmarks[2] && landmarks[3]) {
       ctx.beginPath();
       ctx.moveTo(landmarks[2].x * w, landmarks[2].y * h);
@@ -91,7 +79,6 @@ export default function AiHairstylePage() {
       ctx.stroke();
     }
 
-    // Jawline contour
     if (landmarks[2] && landmarks[6] && landmarks[1] && landmarks[7] && landmarks[3]) {
       ctx.setLineDash([]);
       ctx.beginPath();
@@ -103,21 +90,18 @@ export default function AiHairstylePage() {
       ctx.stroke();
     }
 
-    // Key landmark dots
     landmarks.forEach((pt) => {
       ctx.beginPath();
-      ctx.arc(pt.x * w, pt.y * h, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#f7f3ec';
+      ctx.arc(pt.x * w, pt.y * h, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
       ctx.fill();
-      ctx.strokeStyle = '#c29b61';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
     });
   };
 
-  const scanInFlightRef = useRef(false);
-
-  const runScan = async (sourceEl?: HTMLImageElement | HTMLVideoElement | null, hint?: FaceShapeType) => {
+  const runScan = async (
+    sourceEl?: HTMLImageElement | HTMLVideoElement | null,
+    hint?: FaceShapeType
+  ) => {
     const target = sourceEl || imgRef.current;
     if (!target || scanInFlightRef.current) return;
     scanInFlightRef.current = true;
@@ -134,7 +118,6 @@ export default function AiHairstylePage() {
   };
 
   useEffect(() => {
-    // Run initial scan if the cached sample image loaded before hydration
     const timer = setTimeout(() => {
       if (imgRef.current && imgRef.current.complete && !analysis) {
         runScan(imgRef.current, 'Oval');
@@ -146,7 +129,7 @@ export default function AiHairstylePage() {
 
   const startCamera = async () => {
     if (!privacyConsent) {
-      setCameraError('Centang persetujuan privasi kamera terlebih dahulu.');
+      setCameraError('Centang persetujuan kamera di bawah sebelum mengaktifkan kamera.');
       return;
     }
     setCameraError('');
@@ -164,12 +147,12 @@ export default function AiHairstylePage() {
       }, 100);
     } catch {
       setCameraError(
-        'Kamera tidak tersedia atau izin ditolak browser. Gunakan Upload Foto atau Sampel Potret.'
+        'Kamera tidak tersedia atau izin ditolak. Gunakan Upload Foto atau Sampel.'
       );
     }
   };
 
-  const captureFromCamera = async () => {
+  const captureFromCamera = () => {
     if (!videoRef.current) return;
     const video = videoRef.current;
     const snap = document.createElement('canvas');
@@ -204,80 +187,39 @@ export default function AiHairstylePage() {
   const shapeDetail = FACE_SHAPE_DETAILS[selectedShape];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f3ec]">
+    <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-        {/* Header matching Image 1 */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[#e4ddd1] pb-6 md:flex-row md:items-end">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+        <div className="flex flex-col justify-between gap-3 border-b border-stone-200 pb-6 sm:flex-row sm:items-end">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#efe8dc] px-3 py-1 text-[11px] font-bold tracking-wider text-[#a67f45] uppercase">
-              <Sparkles className="h-3.5 w-3.5" />
-              AI Hairstyle Recommendation
-            </span>
-            <h1 className="font-display mt-2 text-3xl font-bold text-[#171412] sm:text-4xl">
-              AI Face Scan & Simulasi Gaya Rambut
+            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+              AI Face Scan & Rekomendasi Gaya
             </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[#6b6359]">
-              Teknologi deteksi geometri wajah langsung di perangkat Anda untuk mencocokkan
-              potongan rambut terbaik dari katalog AlgoBarber.
+            <p className="mt-1 text-sm text-zinc-500">
+              Deteksi bentuk wajah berjalan 100% di browser Anda tanpa menyimpan foto ke server.
             </p>
           </div>
-
-          <div className="inline-flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
-            <Lock className="h-4 w-4 shrink-0" />
-            <span>100% Client-Side Privacy · Foto tidak diunggah ke server</span>
+          <div className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
+            <Lock className="h-3.5 w-3.5 text-emerald-600" />
+            Privasi lokal terjaga
           </div>
         </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          {/* Left Panel: Camera / Photo Scan + Landmarks + Manual Override */}
-          <div className="space-y-5 lg:col-span-5">
-            {/* Privacy Consent Card (3.4-a & 4.6.1-a) */}
-            <div className="rounded-3xl border border-[#e4ddd1] bg-white p-5 shadow-xs">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#a67f45]" />
-                <div className="flex-1">
-                  <h2 className="text-sm font-bold text-[#171412]">
-                    Persetujuan Kamera & Privasi Wajah (3.4-a)
-                  </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6b6359]">
-                    Pemrosesan titik landmark wajah dilakukan lokal di memori browser Anda.
-                    Tidak ada gambar wajah yang dikirim atau disimpan ke database server.
-                  </p>
-                  <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#171412]">
-                    <input
-                      type="checkbox"
-                      checked={privacyConsent}
-                      onChange={(e) => {
-                        setPrivacyConsent(e.target.checked);
-                        setCameraError('');
-                      }}
-                      className="h-4 w-4 accent-[#171412]"
-                    />
-                    Saya menyetujui akses kamera/foto lokal untuk analisis bentuk wajah
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            {/* Viewport */}
-            <div className="overflow-hidden rounded-3xl border border-[#d6ccbc] bg-[#171412] p-4 text-white shadow-xl">
-              <div className="mb-3 flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#c29b61]">
-                  <ScanFace className="h-4 w-4" />
-                  {scanning
-                    ? 'Menganalisis Geometri Wajah...'
-                    : `Bentuk Wajah: ${selectedShape}`}
+          {/* Left: Viewport & Controls */}
+          <div className="space-y-4 lg:col-span-5">
+            <div className="overflow-hidden rounded-xl border border-stone-200 bg-white p-4">
+              <div className="mb-3 flex items-center justify-between text-xs text-zinc-500">
+                <span className="font-medium text-zinc-900">
+                  {scanning ? 'Menganalisis wajah...' : `Terdeteksi: ${selectedShape}`}
                 </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-[#e5ddd2]">
-                  {analysis?.engine === 'mediapipe-wasm'
-                    ? 'MediaPipe FaceMesh'
-                    : 'Local Geometry'}
-                </span>
+                {analysis && (
+                  <span className="tabular-nums">{analysis.confidence}% akurat</span>
+                )}
               </div>
 
-              <div className="relative aspect-[4/4.3] overflow-hidden rounded-2xl bg-[#24201c]">
+              <div className="relative aspect-[4/4.3] overflow-hidden rounded-lg bg-stone-100">
                 {cameraActive ? (
                   <video
                     ref={videoRef}
@@ -295,61 +237,42 @@ export default function AiHairstylePage() {
                     className="h-full w-full object-cover object-top"
                   />
                 )}
-
                 <canvas
                   ref={canvasRef}
                   width={400}
                   height={430}
                   className="pointer-events-none absolute inset-0 h-full w-full"
                 />
-
-                {analysis && !cameraActive && (
-                  <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl border border-white/15 bg-[#171412]/80 px-3.5 py-2.5 text-xs backdrop-blur-md">
-                    <div>
-                      <p className="text-[10px] text-[#c29b61] uppercase">Hasil Deteksi</p>
-                      <p className="font-bold text-white">
-                        Wajah {selectedShape} ({analysis.confidence}% Akurasi)
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[10px] text-[#bfb5a8]">Golden Index</p>
-                      <p className="font-bold text-[#c29b61] tabular-nums">
-                        {analysis.goldenRatioScore}/100
-                      </p>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {cameraError && (
-                <p className="mt-3 rounded-xl bg-red-950/70 px-3 py-2 text-xs text-red-200">
+                <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
                   {cameraError}
                 </p>
               )}
 
-              {/* Controls */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <div className="mt-3 grid grid-cols-2 gap-2">
                 {cameraActive ? (
                   <button
                     type="button"
                     onClick={captureFromCamera}
-                    className="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-[#c29b61] px-4 py-2.5 text-xs font-bold text-[#171412] hover:bg-[#d2ad74]"
+                    className="col-span-2 flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 py-2 text-xs font-medium text-white"
                   >
-                    <Camera className="h-4 w-4" />
-                    Ambil Foto & Deteksi Sekarang
+                    <Camera className="h-3.5 w-3.5" />
+                    Ambil Foto & Analisis
                   </button>
                 ) : (
                   <>
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="flex items-center justify-center gap-1.5 rounded-xl bg-[#c29b61] px-3 py-2.5 text-xs font-bold text-[#171412] hover:bg-[#d2ad74]"
+                      className="flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 py-2 text-xs font-medium text-white hover:bg-zinc-800"
                     >
-                      <Camera className="h-4 w-4" />
-                      Gunakan Kamera
+                      <Camera className="h-3.5 w-3.5" />
+                      Kamera
                     </button>
-                    <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-2.5 text-xs font-semibold text-white hover:bg-white/20">
-                      <Upload className="h-4 w-4" />
+                    <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-white py-2 text-xs font-medium text-zinc-800 hover:border-zinc-900">
+                      <Upload className="h-3.5 w-3.5" />
                       Upload Foto
                       <input
                         type="file"
@@ -362,10 +285,22 @@ export default function AiHairstylePage() {
                 )}
               </div>
 
-              {/* Sample Portraits */}
-              <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-                <span className="text-[11px] text-[#b7ada0]">Uji Cepat Sampel:</span>
-                <div className="flex gap-2">
+              <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-zinc-600">
+                <input
+                  type="checkbox"
+                  checked={privacyConsent}
+                  onChange={(e) => {
+                    setPrivacyConsent(e.target.checked);
+                    setCameraError('');
+                  }}
+                  className="h-3.5 w-3.5 accent-zinc-900"
+                />
+                Izinkan akses kamera lokal (foto tidak diunggah)
+              </label>
+
+              <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3 text-xs">
+                <span className="text-zinc-400">Sampel potret:</span>
+                <div className="flex items-center gap-1.5">
                   {SAMPLE_PORTRAITS.map((s) => (
                     <button
                       key={s.label}
@@ -376,20 +311,20 @@ export default function AiHairstylePage() {
                         setPreviewSrc(s.src);
                         setSampleHint(s.hint);
                       }}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                         inputMode === 'sample' && previewSrc === s.src
-                          ? 'bg-white text-[#171412]'
-                          : 'bg-white/10 text-[#dfd7cc] hover:bg-white/20'
+                          ? 'bg-zinc-900 text-white'
+                          : 'bg-stone-100 text-zinc-600 hover:text-zinc-900'
                       }`}
                     >
-                      {s.hint}
+                      {s.label}
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={() => runScan(imgRef.current, sampleHint)}
                     title="Scan Ulang"
-                    className="rounded-lg bg-white/10 p-1.5 text-[#c29b61] hover:bg-white/20"
+                    className="rounded-md p-1.5 text-zinc-400 hover:bg-stone-100 hover:text-zinc-900"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                   </button>
@@ -397,146 +332,98 @@ export default function AiHairstylePage() {
               </div>
             </div>
 
-            {/* 4.6.1-c: Opsi Pilih Bentuk Wajah Manual */}
-            <div className="rounded-3xl border border-[#e4ddd1] bg-white p-5">
-              <p className="text-xs font-bold tracking-wider text-[#a67f45] uppercase">
-                Pilih Bentuk Wajah Manual (4.6.1-c)
+            {/* Manual Face Shape Selection */}
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <p className="text-xs font-medium text-zinc-900">
+                Pilih Bentuk Wajah Manual
               </p>
-              <p className="mt-1 text-xs text-[#6b6359]">
-                Sesuaikan kategori bentuk wajah secara manual jika ingin membandingkan gaya.
-              </p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {ALL_SHAPES.map((shape) => {
-                  const active = selectedShape === shape;
-                  return (
-                    <button
-                      key={shape}
-                      type="button"
-                      onClick={() => setSelectedShape(shape)}
-                      className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                        active
-                          ? 'border-[#171412] bg-[#171412] text-white'
-                          : 'border-[#e4ddd1] bg-[#faf8f4] text-[#171412] hover:border-[#c29b61]'
-                      }`}
-                    >
-                      {shape}
-                    </button>
-                  );
-                })}
+              <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+                {ALL_SHAPES.map((shape) => (
+                  <button
+                    key={shape}
+                    type="button"
+                    onClick={() => setSelectedShape(shape)}
+                    className={`rounded-lg border py-1.5 text-xs font-medium transition ${
+                      selectedShape === shape
+                        ? 'border-zinc-900 bg-zinc-900 text-white'
+                        : 'border-stone-200 text-zinc-700 hover:border-zinc-400'
+                    }`}
+                  >
+                    {shape}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Right Panel: Analysis Result & Matched Hairstyles */}
+          {/* Right: Results & Recommendations */}
           <div className="space-y-6 lg:col-span-7">
-            {/* Analysis Summary Card */}
-            <div className="rounded-3xl border border-[#e4ddd1] bg-white p-6 shadow-xs">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Hasil Analisis Geometri
-                  </span>
-                  <h2 className="font-display mt-2 text-2xl font-bold text-[#171412]">
-                    {shapeDetail.title}
-                  </h2>
-                  <p className="mt-1 text-xs font-medium text-[#a67f45]">
-                    {shapeDetail.ratioNote}
-                  </p>
-                </div>
-
+            <div className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-xl font-semibold text-zinc-900">
+                  {shapeDetail.title}
+                </h2>
                 {analysis && (
-                  <div className="flex gap-3 text-center">
-                    <div className="rounded-2xl bg-[#f7f3ec] px-3.5 py-2">
-                      <p className="text-[10px] text-[#6b6359]">Rasio P/L</p>
-                      <p className="text-sm font-bold text-[#171412] tabular-nums">
-                        {analysis.metrics.lengthToWidth}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl bg-[#f7f3ec] px-3.5 py-2">
-                      <p className="text-[10px] text-[#6b6359]">Rahang/Pipi</p>
-                      <p className="text-sm font-bold text-[#171412] tabular-nums">
-                        {analysis.metrics.jawToCheekbone}
-                      </p>
-                    </div>
-                  </div>
+                  <span className="text-xs text-zinc-500 tabular-nums">
+                    Rasio P/L {analysis.metrics.lengthToWidth} · Golden Index{' '}
+                    {analysis.goldenRatioScore}/100
+                  </span>
                 )}
               </div>
-
-              <p className="mt-3 text-xs leading-relaxed text-[#5c544b]">
+              <p className="mt-2 text-sm leading-relaxed text-zinc-500">
                 {shapeDetail.summary}
               </p>
-              <div className="mt-4 rounded-2xl border border-[#e4ddd1] bg-[#f7f3ec] p-3.5 text-xs text-[#3b352f]">
-                <strong className="text-[#171412]">Catatan Master Barber:</strong>{' '}
+              <p className="mt-3 rounded-lg bg-[#faf9f7] px-3.5 py-2.5 text-xs text-zinc-700">
+                <strong className="text-zinc-900">Saran Barber:</strong>{' '}
                 {shapeDetail.goldenAdvice}
-              </div>
+              </p>
             </div>
 
-            {/* Matched Hairstyle Cards */}
             <div>
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-bold text-[#171412]">
-                  Rekomendasi Terbaik untuk Bentuk Wajah {selectedShape}
-                </h3>
-                <span className="text-xs font-semibold text-[#a67f45]">
-                  Urutan Tingkat Kecocokan
-                </span>
-              </div>
+              <h3 className="mb-3 text-sm font-semibold text-zinc-900">
+                Rekomendasi Gaya untuk Wajah {selectedShape}
+              </h3>
 
-              <div className="space-y-4">
-                {recommendations.map((style, idx) => (
+              <div className="space-y-3">
+                {recommendations.map((style) => (
                   <div
                     key={style.id}
-                    className="flex flex-col gap-4 rounded-3xl border border-[#e4ddd1] bg-white p-4 shadow-xs transition hover:border-[#c29b61] sm:flex-row"
+                    className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 sm:flex-row"
                   >
-                    <div className="relative h-44 w-full shrink-0 overflow-hidden rounded-2xl sm:h-40 sm:w-36">
-                      <img
-                        src={style.image}
-                        alt={style.name}
-                        className="h-full w-full object-cover object-top"
-                      />
-                      {idx === 0 && (
-                        <span className="absolute top-2 left-2 rounded-full bg-[#171412] px-2.5 py-0.5 text-[10px] font-bold text-[#c29b61]">
-                          Top Pick
-                        </span>
-                      )}
-                    </div>
-
+                    <img
+                      src={style.image}
+                      alt={style.name}
+                      className="h-36 w-full shrink-0 rounded-lg object-cover object-top sm:h-32 sm:w-28"
+                    />
                     <div className="flex flex-1 flex-col justify-between">
                       <div>
-                        <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-[11px] font-semibold text-[#a67f45]">
-                              {style.subtitle}
-                            </p>
-                            <h4 className="text-base font-bold text-[#171412]">
+                            <h4 className="text-sm font-semibold text-zinc-900">
                               {style.name}
                             </h4>
+                            <p className="text-xs text-zinc-400">{style.subtitle}</p>
                           </div>
-                          <span className="rounded-full bg-[#efe8dc] px-3 py-1 text-xs font-extrabold text-[#7c5a27] tabular-nums">
-                            {style.matchScore}% Match
+                          <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-zinc-800 tabular-nums">
+                            {style.matchScore}% cocok
                           </span>
                         </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#6b6359]">
+                        <p className="mt-2 text-xs leading-relaxed text-zinc-500">
                           {style.description}
-                        </p>
-                        <p className="mt-2 text-[11px] text-[#3b352f]">
-                          <strong>Tips Styling:</strong> {style.barberNote}
                         </p>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#efe8dc] pt-3">
-                        <span className="text-[11px] text-[#6b6359]">
-                          Perawatan: <strong>{style.maintenanceLevel}</strong>
+                      <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-2.5">
+                        <span className="text-[11px] text-zinc-400">
+                          Perawatan: {style.maintenanceLevel}
                         </span>
                         <Link
                           href={`/booking?service=${style.recommendedServiceId}&style=${encodeURIComponent(
                             `${style.name} (${selectedShape} - ${style.matchScore}% Match)`
                           )}`}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#171412] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#2c2723]"
+                          className="text-xs font-medium text-zinc-900 hover:underline"
                         >
-                          Booking Gaya Ini
-                          <ArrowRight className="h-3.5 w-3.5 text-[#c29b61]" />
+                          Booking gaya ini →
                         </Link>
                       </div>
                     </div>
